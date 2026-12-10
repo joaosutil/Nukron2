@@ -1,47 +1,32 @@
-import {json, requireAdmin} from "./_lib.js";
+import {json, requireAdmin} from "../_lib/auth.js";
+
+const DEFAULT = {"hero":{"t":"Os achadinhos mais úteis em um só lugar","s":"Curadoria diária de produtos que facilitam a sua vida, com os melhores preços."},"items":[{"id":"p1","n":"Mini Processador de Alimentos Elétrico USB","c":"Cozinha","e":"🧄","d":"Tritura alho, cebola e temperos em segundos. Recarregável por USB e fácil de lavar.","p":39.9,"o":69.9,"r":4.7,"v":2310,"l":"https://seulink.com/1","hot":1},{"id":"p2","n":"Organizador Dobrável para Gaveta (kit 6 peças)","c":"Casa","e":"🗂️","d":"Mantém tudo no lugar. Kit com 6 divisórias ajustáveis.","p":27.9,"o":49.9,"r":4.8,"v":1540,"l":"https://seulink.com/2"},{"id":"p3","n":"Fone Bluetooth com Cancelamento de Ruído","c":"Tecnologia","e":"🎧","d":"Som potente, bateria para o dia todo e microfone embutido.","p":89.9,"o":159.9,"r":4.6,"v":5820,"l":"https://seulink.com/3","hot":1},{"id":"p4","n":"Luminária LED Recarregável de Mesa","c":"Casa","e":"💡","d":"3 níveis de brilho, bateria recarregável e design compacto.","p":54.9,"o":89.9,"r":4.7,"v":980,"l":"https://seulink.com/4"},{"id":"p5","n":"Garrafa Térmica Inox 1L com Display de Temperatura","c":"Cozinha","e":"🥤","d":"Mantém gelado por 24h e quente por 12h. Display digital de temperatura.","p":49.9,"o":79.9,"r":4.9,"v":3120,"l":"https://seulink.com/5","hot":1},{"id":"p6","n":"Suporte Veicular Magnético para Celular","c":"Automotivo","e":"🚗","d":"Fixação firme com ímã forte e giro de 360°.","p":19.9,"o":39.9,"r":4.5,"v":7400,"l":"https://seulink.com/6"},{"id":"p7","n":"Carregador Portátil 10.000mAh Slim","c":"Tecnologia","e":"🔋","d":"Fino e leve, carrega o celular até 2 vezes.","p":69.9,"o":119.9,"r":4.7,"v":4210,"l":"https://seulink.com/7"},{"id":"p8","n":"Mop Giratório com Balde e Centrífuga","c":"Casa","e":"🧹","d":"Limpeza prática sem esforço, com centrífuga integrada.","p":99.9,"o":179.9,"r":4.6,"v":2670,"l":"https://seulink.com/8","hot":1}]};
 
 export async function onRequestGet({env}) {
-  const [products, settings] = await Promise.all([
-    env.DB.prepare("SELECT id,name,description,category,emoji,price,old_price AS oldPrice,link,rating,reviews,hot,image_data AS image,sort_order AS sortOrder FROM products ORDER BY sort_order ASC, created_at DESC").all(),
-    env.DB.prepare("SELECT key,value FROM settings").all()
-  ]);
-  const config = Object.fromEntries((settings.results || []).map(x=>[x.key,x.value]));
-  return json({
-    products: products.results || [],
-    settings: {
-      heroTitle: config.hero_title || "Achadinhos que fazem sentido para o seu dia.",
-      heroSubtitle: config.hero_subtitle || "Uma seleção esperta de produtos úteis, bonitos e com preço que vale a pena.",
-      announcement: config.announcement || "Achadinhos úteis, escolhidos com carinho. Novas descobertas toda semana."
-    }
-  }, 200, {"Cache-Control":"public, max-age=30, s-maxage=60"});
-}
-
-export async function onRequestPost(context) {
-  const denied = await requireAdmin(context); if (denied) return denied;
-  let p; try { p = await context.request.json(); } catch { return json({error:"JSON inválido."},400); }
-  if (!p.name || !Number(p.price) || !/^https:\/\//i.test(p.link || "")) return json({error:"Informe nome, preço e link HTTPS válido."},400);
-  const id = p.id || crypto.randomUUID();
-  await context.env.DB.prepare(`INSERT INTO products (id,name,description,category,emoji,price,old_price,link,rating,reviews,hot,image_data,sort_order,updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
-    ON CONFLICT(id) DO UPDATE SET name=excluded.name,description=excluded.description,category=excluded.category,emoji=excluded.emoji,price=excluded.price,old_price=excluded.old_price,link=excluded.link,rating=excluded.rating,reviews=excluded.reviews,hot=excluded.hot,image_data=excluded.image_data,sort_order=excluded.sort_order,updated_at=CURRENT_TIMESTAMP`)
-    .bind(id,p.name,p.description||"",p.category||"Geral",p.emoji||"🛍️",Number(p.price),Number(p.oldPrice)||0,p.link,Math.min(5,Math.max(0,Number(p.rating)||4.8)),Math.max(0,Math.round(Number(p.reviews)||0)),p.hot?1:0,p.image||"",Number(p.sortOrder)||0).run();
-  return json({ok:true,id});
+  try {
+    const row = await env.DB.prepare("SELECT payload FROM site_content WHERE id = 1").first();
+    const data = row?.payload ? JSON.parse(row.payload) : DEFAULT;
+    return json({data});
+  } catch (e) {
+    return json({error:"Banco de dados não configurado. Execute schema.sql e conecte o binding DB."},500);
+  }
 }
 
 export async function onRequestPut(context) {
-  const denied = await requireAdmin(context); if (denied) return denied;
-  let p; try { p = await context.request.json(); } catch { return json({error:"JSON inválido."},400); }
-  const pairs = [["hero_title",p.heroTitle],["hero_subtitle",p.heroSubtitle],["announcement",p.announcement]];
-  for (const [key,value] of pairs) if (value !== undefined) {
-    await context.env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(key,String(value)).run();
+  const denied = await requireAdmin(context);
+  if (denied) return denied;
+  let data;
+  try { data = await context.request.json(); } catch { return json({error:"Conteúdo inválido."},400); }
+  if (!data || !data.hero || !Array.isArray(data.items) || data.items.length > 500) return json({error:"Estrutura de catálogo inválida."},400);
+  if (JSON.stringify(data).length > 4_000_000) return json({error:"Catálogo muito grande. Reduza o tamanho das imagens."},413);
+  for (const item of data.items) {
+    if (!item.id || !item.n || !Number.isFinite(Number(item.p)) || Number(item.p) <= 0) return json({error:"Um produto possui dados obrigatórios inválidos."},400);
+    if (item.l && !/^https:\/\//i.test(item.l)) return json({error:"Todos os links devem usar HTTPS."},400);
   }
-  return json({ok:true});
-}
-
-export async function onRequestDelete(context) {
-  const denied = await requireAdmin(context); if (denied) return denied;
-  let p; try { p = await context.request.json(); } catch { return json({error:"JSON inválido."},400); }
-  if (!p.id) return json({error:"ID ausente."},400);
-  await context.env.DB.prepare("DELETE FROM products WHERE id=?").bind(p.id).run();
-  return json({ok:true});
+  try {
+    await context.env.DB.prepare("INSERT INTO site_content (id, payload, updated_at) VALUES (1, ?, datetime('now')) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload, updated_at=datetime('now')").bind(JSON.stringify(data)).run();
+    return json({ok:true});
+  } catch (e) {
+    return json({error:"Não foi possível salvar no banco de dados. Confira o binding DB."},500);
+  }
 }

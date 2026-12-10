@@ -1,39 +1,9 @@
-CREATE TABLE IF NOT EXISTS products (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  description TEXT DEFAULT '',
-  category TEXT NOT NULL DEFAULT 'Geral',
-  emoji TEXT DEFAULT '🛍️',
-  price REAL NOT NULL DEFAULT 0,
-  old_price REAL DEFAULT 0,
-  link TEXT NOT NULL DEFAULT '',
-  rating REAL DEFAULT 4.8,
-  reviews INTEGER DEFAULT 0,
-  hot INTEGER DEFAULT 0,
-  image_data TEXT DEFAULT '',
-  sort_order INTEGER DEFAULT 0,
-  created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-);
-CREATE TABLE IF NOT EXISTS settings (
-  key TEXT PRIMARY KEY,
-  value TEXT NOT NULL
+-- Execute este arquivo no banco D1 da Nukron.
+CREATE TABLE IF NOT EXISTS site_content (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  payload TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-INSERT OR IGNORE INTO settings (key,value) VALUES ('hero_title','Os achadinhos mais úteis em um só lugar'),('hero_subtitle','Curadoria diária de produtos que facilitam a sua vida, com os melhores preços.'),('announcement','Achadinhos úteis, escolhidos com carinho. Novas descobertas toda semana.');
-
-INSERT OR IGNORE INTO products (id,name,description,category,emoji,price,old_price,link,rating,reviews,hot,image_data,sort_order) VALUES ('p1','Mini Processador de Alimentos Elétrico USB','Tritura alho, cebola e temperos em segundos. Recarregável por USB e fácil de lavar.','Cozinha','🧄','39.9','69.9','https://seulink.com/1','4.7','2310','1','','0');
-
-INSERT OR IGNORE INTO products (id,name,description,category,emoji,price,old_price,link,rating,reviews,hot,image_data,sort_order) VALUES ('p2','Organizador Dobrável para Gaveta (kit 6 peças)','Mantém tudo no lugar. Kit com 6 divisórias ajustáveis.','Casa','🗂️','27.9','49.9','https://seulink.com/2','4.8','1540','0','','1');
-
-INSERT OR IGNORE INTO products (id,name,description,category,emoji,price,old_price,link,rating,reviews,hot,image_data,sort_order) VALUES ('p3','Fone Bluetooth com Cancelamento de Ruído','Som potente, bateria para o dia todo e microfone embutido.','Tecnologia','🎧','89.9','159.9','https://seulink.com/3','4.6','5820','1','','2');
-
-INSERT OR IGNORE INTO products (id,name,description,category,emoji,price,old_price,link,rating,reviews,hot,image_data,sort_order) VALUES ('p4','Luminária LED Recarregável de Mesa','3 níveis de brilho, bateria recarregável e design compacto.','Casa','💡','54.9','89.9','https://seulink.com/4','4.7','980','0','','3');
-
-INSERT OR IGNORE INTO products (id,name,description,category,emoji,price,old_price,link,rating,reviews,hot,image_data,sort_order) VALUES ('p5','Garrafa Térmica Inox 1L com Display de Temperatura','Mantém gelado por 24h e quente por 12h. Display digital de temperatura.','Cozinha','🥤','49.9','79.9','https://seulink.com/5','4.9','3120','1','','4');
-
-INSERT OR IGNORE INTO products (id,name,description,category,emoji,price,old_price,link,rating,reviews,hot,image_data,sort_order) VALUES ('p6','Suporte Veicular Magnético para Celular','Fixação firme com ímã forte e giro de 360°.','Automotivo','🚗','19.9','39.9','https://seulink.com/6','4.5','7400','0','','5');
-
-INSERT OR IGNORE INTO products (id,name,description,category,emoji,price,old_price,link,rating,reviews,hot,image_data,sort_order) VALUES ('p7','Carregador Portátil 10.000mAh Slim','Fino e leve, carrega o celular até 2 vezes.','Tecnologia','🔋','69.9','119.9','https://seulink.com/7','4.7','4210','0','','6');
-
-INSERT OR IGNORE INTO products (id,name,description,category,emoji,price,old_price,link,rating,reviews,hot,image_data,sort_order) VALUES ('p8','Mop Giratório com Balde e Centrífuga','Limpeza prática sem esforço, com centrífuga integrada.','Casa','🧹','99.9','179.9','https://seulink.com/8','4.6','2670','1','','7');
+INSERT OR IGNORE INTO site_content (id, payload)
+VALUES (1, '{"hero":{"t":"Os achadinhos mais úteis em um só lugar","s":"Curadoria diária de produtos que facilitam a sua vida, com os melhores preços."},"items":[{"id":"p1","n":"Mini Processador de Alimentos Elétrico USB","c":"Cozinha","e":"🧄","d":"Tritura alho, cebola e temperos em segundos. Recarregável por USB e fácil de lavar.","p":39.9,"o":69.9,"r":4.7,"v":2310,"l":"https://seulink.com/1","hot":1},{"id":"p2","n":"Organizador Dobrável para Gaveta (kit 6 peças)","c":"Casa","e":"🗂️","d":"Mantém tudo no lugar. Kit com 6 divisórias ajustáveis.","p":27.9,"o":49.9,"r":4.8,"v":1540,"l":"https://seulink.com/2"},{"id":"p3","n":"Fone Bluetooth com Cancelamento de Ruído","c":"Tecnologia","e":"🎧","d":"Som potente, bateria para o dia todo e microfone embutido.","p":89.9,"o":159.9,"r":4.6,"v":5820,"l":"https://seulink.com/3","hot":1},{"id":"p4","n":"Luminária LED Recarregável de Mesa","c":"Casa","e":"💡","d":"3 níveis de brilho, bateria recarregável e design compacto.","p":54.9,"o":89.9,"r":4.7,"v":980,"l":"https://seulink.com/4"},{"id":"p5","n":"Garrafa Térmica Inox 1L com Display de Temperatura","c":"Cozinha","e":"🥤","d":"Mantém gelado por 24h e quente por 12h. Display digital de temperatura.","p":49.9,"o":79.9,"r":4.9,"v":3120,"l":"https://seulink.com/5","hot":1},{"id":"p6","n":"Suporte Veicular Magnético para Celular","c":"Automotivo","e":"🚗","d":"Fixação firme com ímã forte e giro de 360°.","p":19.9,"o":39.9,"r":4.5,"v":7400,"l":"https://seulink.com/6"},{"id":"p7","n":"Carregador Portátil 10.000mAh Slim","c":"Tecnologia","e":"🔋","d":"Fino e leve, carrega o celular até 2 vezes.","p":69.9,"o":119.9,"r":4.7,"v":4210,"l":"https://seulink.com/7"},{"id":"p8","n":"Mop Giratório com Balde e Centrífuga","c":"Casa","e":"🧹","d":"Limpeza prática sem esforço, com centrífuga integrada.","p":99.9,"o":179.9,"r":4.6,"v":2670,"l":"https://seulink.com/8","hot":1}]}');
