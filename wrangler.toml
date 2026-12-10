@@ -1,0 +1,9 @@
+name = "nukron"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nukron-db"
+database_id = "d2e3be8b-4ce2-4bd7-993f-bc3b5436f5b9"
+migrations_dir = "migrations"
